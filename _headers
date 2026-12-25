@@ -1,3 +1,0 @@
-# Assets include editable scripts and styles, so allow refresh after updates.
-/assets/*
-  Cache-Control: public, max-age=3600, must-revalidate
