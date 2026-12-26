@@ -1,17 +1,10 @@
-# QuranCrest
+# EduScholarix
 
-> QuranCrest offers one-to-one online Quran classes for kids and adults with male and female tutors, flexible worldwide timings, and a free learning assessment.
+Independent educational resource: international scholarship guides (Italy DSU, Chinese Government CSC, FLEX, Erasmus+) and free student calculators (attendance, grade, final grade, weighted average, GPA) in English and Spanish. Scholarship deadlines change yearly; guides link to official sources.
 
-## Core pages
-
-- [Online Quran Classes](https://qurancrest.com/): One-to-one online Quran classes for kids and adults.
-- [Courses](https://qurancrest.com/courses/): Quran reading, Noorani Qaida, Tajweed, memorization (Hifz), Islamic studies, and female Quran teacher options.
-- [Quran Classes for Kids](https://qurancrest.com/courses/quran-classes-for-kids/)
-- [Quran Classes for Adults](https://qurancrest.com/courses/quran-classes-for-adults/)
-- [Pricing](https://qurancrest.com/pricing/): Online Quran class fees in USD.
-- [Free Assessment](https://qurancrest.com/free-assessment/): Book a free Quran learning assessment.
-- [Tutors](https://qurancrest.com/tutors/)
-- [Blog](https://qurancrest.com/blog/): Parent guides and practical Quran-learning advice.
-- [Resources](https://qurancrest.com/resources/): Surah guides, daily duas, masail (Hanafi fiqh questions), and practice planners.
-- [Urdu section](https://qurancrest.com/ur/): Urdu-language pages.
-- [Contact](https://qurancrest.com/contact/)
+## Key pages
+- Scholarships: https://eduscholarix.com/scholarships/
+- Student tools: https://eduscholarix.com/tools/
+- Becas (ES): https://eduscholarix.com/es/becas/
+- Calculadoras (ES): https://eduscholarix.com/es/calculadoras/
+- Editorial policy: https://eduscholarix.com/editorial-policy/

@@ -1,84 +1,44 @@
-# QuranCrest Academy Website
+# EduScholarix — GitHub Pages website (V2, 25 Dec 2026)
 
-Static, mobile-friendly website for [qurancrest.com](https://qurancrest.com), with English and Urdu pages, one-to-one Quran course information, policies, location guides, blog articles and practical learning tools.
+Static website (HTML/CSS/JS, no build step). V2 professional design system
+(sticky header, navy/blue/teal), competitor-informed features: key-facts
+boxes, table of contents, related guides, letter-grade + cumulative GPA,
+copy/print results. Content per EduScholarix Master Brief: scholarships +
+student calculators, English + Spanish. SEO: sitemap.xml (lastmod+hreflang),
+robots.txt, llms.txt, manifest, canonical/hreflang/OG/JSON-LD.
 
-## What is included
+## Deploy on GitHub Pages (5 minutes)
+1. Create a new GitHub repository (e.g. `eduscholarix`).
+2. Upload **the contents of this ZIP** (index.html must be at repo root).
+3. Repo → Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)` → Save.
+4. Site goes live at `https://<username>.github.io/<repo>/`.
 
-- 41 indexable URLs in `sitemap.xml`
-- Eight detailed course pages
-- Seven long-form learning articles
-- Five practical resource pages with browser-based tools or checklists
-- Full Urdu home, courses, resources and contact pages
-- Distinct USA and Australia location guides
-- About, tutor, pricing, child-safety, privacy, terms, refund and contact pages
-- A noindex thank-you page and noindex custom 404 page
+## Custom domain eduscholarix.com
+1. In repo Settings → Pages → Custom domain: enter `eduscholarix.com` (GitHub creates the CNAME file).
+2. At your DNS provider add A records for `@` → 185.199.108.153, 185.199.109.153,
+   185.199.110.153, 185.199.111.153 and a CNAME `www` → `<username>.github.io`.
+3. Tick "Enforce HTTPS" once the certificate is issued.
+Canonical URLs, sitemap and robots.txt already use https://eduscholarix.com.
 
-## New free resources
+## After launch
+- Google Search Console: add the domain property, submit `https://eduscholarix.com/sitemap.xml`.
+- Add a real contact email on the Contact page before applying for AdSense.
+- Scholarship pages intentionally avoid hard deadlines (they change yearly) and link
+  to official sources; verify the current cycle before promoting a specific intake.
 
-1. `/resources/quran-learning-level-check/`
-2. `/resources/weekly-quran-practice-planner/`
-3. `/resources/first-online-quran-lesson-checklist/`
-4. `/resources/common-quran-reading-mistakes/`
-5. `/resources/hifz-revision-planner/`
+## Structure
+- `/` English home, `/es/` Spanish home
+- `/tools/` + `/es/calculadoras/` — 5 working calculators each (attendance, grade,
+  final grade, weighted average, GPA), all client-side, nothing stored
+- `/scholarships/`, `/study-abroad/`, `/es/becas/` — 10 guides total
+- Trust pages (About, Contact, Editorial Policy, Privacy, Terms, Disclaimer,
+  Corrections) in both languages, search pages, 404, sitemap.xml, robots.txt
+- SEO: unique titles/descriptions, canonicals, reciprocal hreflang EN/ES,
+  Open Graph, Organization/WebSite/WebApplication/Article/Breadcrumb JSON-LD
 
-The interactive answers are calculated in the visitor's browser. They are not submitted unless the visitor separately uses a contact or assessment form.
-
-## Main folders
-
-```text
-qurancrest/
-├── assets/                     # CSS, JavaScript and site images
-├── blog/                       # Learning articles
-├── content/quality-pages/      # Source fragments for the five resources
-├── courses/                    # Course landing pages
-├── dist/                       # Ready-to-upload website
-├── resources/                  # Resource hub, tools and guides
-├── scripts/                    # Reproducible site refresh scripts
-├── ur/                         # Urdu pages
-├── index.html                  # Homepage
-├── sitemap.xml                 # 41 indexable URLs
-└── package.json                # Local preview, checks and build commands
-```
-
-## Local preview and build
-
-Node.js is the only runtime needed.
-
-```bash
-npm run check
-npm run build
-npm run dev
-```
-
-Open `http://localhost:3000` after starting the preview server.
-
-`npm run build` first regenerates the existing SEO articles and location index, then applies the quality refresh. It also copies every updated public page and asset into `dist/`.
-
-## Business configuration
-
-`assets/js/config.js` contains the live website URL, contact email, WhatsApp number, Formspree endpoint and optional tracking fields. The Google Analytics and Google Ads values are empty until real account IDs are available. Do not enter guessed IDs.
-
-Forms currently use:
-
-- `https://formspree.io/f/mqerrdqj`
-- `umarfarooq360official@gmail.com`
-- WhatsApp number `923421046878`
-
-Test the form destination from the live domain after deployment.
-
-## Deployment
-
-Upload the **contents** of `dist/` to the hosting public root. Do not upload the `dist` folder as a nested website directory.
-
-After deployment:
-
-1. Open the homepage, one course, one resource tool, the Urdu contact page and the 404 page.
-2. Submit one test assessment and confirm the Formspree message arrives.
-3. Submit `https://qurancrest.com/sitemap.xml` in Google Search Console.
-4. Request indexing for the homepage and resource hub after the live crawl sees the changes.
-
-## AdSense setup
-
-The package does not contain a guessed `ads.txt` publisher ID or placeholder ad unit. Add `ads.txt` and the AdSense code only from the approved AdSense account. The privacy page already explains cookies, advertising technologies and consent choices in visitor-facing language.
-
-Content quality, navigation and technical SEO have been strengthened, but AdSense approval remains Google's decision and cannot be guaranteed by code changes.
+## QA performed
+- 44 HTML pages, 0 broken internal links, 0 duplicate titles
+- Calculator acceptance tests: attendance 32/40 @75% = 80% + 2 misses;
+  grade 45/50 = 90%; final 80→90 @40% = 105% (flagged impossible);
+  weighted 80@30 + 90@70 = 87; GPA 3.0×3 + 4.0×1 = 3.25
+- JS syntax checked; images optimised (~50 KB WebP each)

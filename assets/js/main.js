@@ -1,282 +1,44 @@
-/**
- * QuranCrest Academy - Main UI & Interaction Engine
- * =================================================
- * Pure Vanilla JavaScript for high speed, accessibility, and reliability.
- */
 
-document.documentElement.classList.add('js');
-
-document.addEventListener('DOMContentLoaded', () => {
-  const config = window.QURANCREST_CONFIG || {};
-
-  // 1. Render Floating Circular WhatsApp Button
-  initFloatingWhatsAppButton();
-
-  // 2. Initialize WhatsApp Dynamic Links
-  initWhatsAppLinks(config);
-
-  // 3. Initialize Navigation & Mobile Hamburger Menu
-  initNavigation();
-
-  // 4. Initialize FAQ Accordions
-  initAccordions();
-
-  // 5. Highlight Active Page Link
-  highlightActiveLink();
-
-  // 6. Dynamic Year for Copyright
-  updateCopyrightYear();
-
-  // 7. Premium header state and lightweight scroll reveal
-  initScrolledHeader();
-  initScrollReveals();
-
-  // 8. One-time, non-distracting WhatsApp attention cue
-  initWhatsAppAttention();
+document.querySelectorAll('.burger').forEach(b=>b.addEventListener('click',()=>document.querySelector('.pillnav').classList.toggle('open')));
+document.querySelectorAll('[data-tabs]').forEach(t=>{const btns=t.querySelectorAll('button');btns.forEach(btn=>btn.addEventListener('click',()=>{btns.forEach(x=>x.classList.remove('on'));btn.classList.add('on');const f=btn.dataset.filter;document.querySelectorAll('[data-cat]').forEach(c=>{c.style.display=(f==='all'||c.dataset.cat===f)?'':'none'})}))});
+function num(v){if(v==null)return NaN;return parseFloat(String(v).replace(',','.'))}
+function fmt(n,d){return n.toLocaleString(document.documentElement.lang==='es'?'es':'en-US',{maximumFractionDigits:d==null?2:d,minimumFractionDigits:0})}
+document.querySelectorAll('form.calc').forEach(form=>{
+ const out=form.querySelector('.result'),es=document.documentElement.lang==='es';
+ const T=es?{bad:'Revisa los valores: deben ser números válidos y el total mayor que cero.',reset:'Reiniciar'}:{bad:'Check the values: they must be valid numbers and the total must be above zero.',reset:'Reset'};
+ function val(name){const el=form.querySelector('[name="'+name+'"]');return el?num(el.value):NaN}
+ function rows(a,b){let s=0,w=0,ok=false;form.querySelectorAll('.pair').forEach(p=>{const x=num(p.querySelector('[data-a]').value),y=num(p.querySelector('[data-b]').value);if(isFinite(x)&&isFinite(y)){s+=x*y;w+=y;ok=true}});return ok&&w>0?{s:s,w:w}:null}
+ function calc(){
+  const kind=form.dataset.calc;let html='';
+  try{
+   if(kind==='attendance'){const A=val('attended'),Tt=val('total'),r=val('target')/100;
+    if(!(Tt>0&&A>=0&&A<=Tt&&r>0&&r<=1))throw 0;
+    const pct=A/Tt*100;let extra='';
+    if(r>=1){extra=es?'Con una meta del 100% no puedes faltar a ninguna clase más.':'With a 100% target you cannot miss any more classes.'}
+    else if(pct>=r*100){const miss=Math.max(0,Math.floor(A/r-Tt));extra=es?`Puedes faltar a <b>${miss}</b> clase(s) más y seguir en o sobre tu meta.`:`You can miss <b>${miss}</b> more class(es) and stay at or above your target.`}
+    else{const need=Math.max(0,Math.ceil((r*Tt-A)/(1-r)));extra=es?`Necesitas asistir a las próximas <b>${need}</b> clase(s) seguidas para llegar a tu meta.`:`You need to attend the next <b>${need}</b> class(es) in a row to reach your target.`}
+    html=(es?'Tu asistencia es ':'Your attendance is ')+`<b>${fmt(pct)}%</b><br>`+extra;}
+   else if(kind==='grade'){const e=val('earned'),p=val('possible');if(!(p>0&&e>=0))throw 0;
+    const pct=e/p*100;const letter=pct>=90?'A':pct>=80?'B':pct>=70?'C':pct>=60?'D':'F';html=(es?'Tu nota es ':'Your grade is ')+`<b>${fmt(pct)}%</b> (${letter})<br>`+(es?`Obtuviste ${fmt(e)} de ${fmt(p)} puntos; perdiste ${fmt(Math.max(0,p-e))} punto(s).`:`You earned ${fmt(e)} of ${fmt(p)} points; you lost ${fmt(Math.max(0,p-e))} point(s).`);}
+   else if(kind==='final'){const c=val('current'),t=val('target'),w=val('weight')/100;if(!(isFinite(c)&&isFinite(t)&&w>0&&w<=1))throw 0;
+    const need=(t-c*(1-w))/w;html=(es?'Necesitas en el examen final: ':'You need on the final: ')+`<b>${fmt(need)}%</b><br>`+(need>100?(es?'Eso supera el 100%, así que la meta ya no es alcanzable solo con este examen. Ajusta la meta o pregunta por crédito extra.':'That is above 100%, so the target is no longer reachable with this exam alone. Adjust the target or ask about extra credit.'):need<=0?(es?'Ya alcanzaste tu meta incluso con 0 en el final.':'You have already secured your target even with 0 on the final.'):(es?'Es alcanzable. Planifica tu estudio según el peso del examen.':'That is reachable. Plan your revision around the exam weight.'));}
+   else if(kind==='weighted'){const r=rows();if(!r)throw 0;html=(es?'Tu promedio ponderado es ':'Your weighted average is ')+`<b>${fmt(r.s/r.w)}</b><br>`+(es?`Peso total usado: ${fmt(r.w)}.`:`Total weight used: ${fmt(r.w)}.`);}
+   else if(kind==='gpa'){const r=rows();if(!r)throw 0;let extra='';const pg=val('prior_gpa'),pc=val('prior_credits');
+    if(isFinite(pg)&&isFinite(pc)&&pc>0){const cum=(r.s+pg*pc)/(r.w+pc);extra='<br>'+(es?'GPA acumulado con periodos anteriores: ':'Cumulative GPA including prior terms: ')+`<b>${fmt(cum)}</b>`}
+    html=(es?'Tu GPA del periodo es ':'Your term GPA is ')+`<b>${fmt(r.s/r.w)}</b><br>`+(es?`Créditos totales: ${fmt(r.w)}.`:`Total credits: ${fmt(r.w)}.`)+extra;}
+  }catch(e){html='<span class="err">'+T.bad+'</span>'}
+  out.innerHTML=html;
+ }
+ form.addEventListener('input',calc);
+ form.querySelector('[data-reset]').addEventListener('click',()=>{form.reset();calc()});
+ const cp=form.querySelector('[data-copy]');if(cp)cp.addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(out.innerText);cp.textContent=es?'¡Copiado!':'Copied!';setTimeout(()=>cp.textContent=es?'Copiar resultado':'Copy result',1600)});
+ const pr=form.querySelector('[data-print]');if(pr)pr.addEventListener('click',()=>window.print());
+ const add=form.querySelector('[data-add]');
+ if(add)add.addEventListener('click',()=>{const pairs=form.querySelectorAll('.pair');const clone=pairs[pairs.length-1].cloneNode(true);clone.querySelectorAll('input').forEach(i=>i.value='');pairs[pairs.length-1].after(clone);calc()});
+ calc();
 });
-
-/**
- * Adds a subtle elevated header state after the first few pixels of scroll.
- */
-function initScrolledHeader() {
-  const header = document.querySelector('.site-header');
-  if (!header) return;
-
-  let ticking = false;
-  const updateHeader = () => {
-    header.classList.toggle('is-scrolled', window.scrollY > 12);
-    ticking = false;
-  };
-
-  updateHeader();
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(updateHeader);
-      ticking = true;
-    }
-  }, { passive: true });
-}
-
-/**
- * Reveals important content once, using only opacity and transform.
- * The website remains fully visible when IntersectionObserver is unavailable.
- */
-function initScrollReveals() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!('IntersectionObserver' in window)) return;
-
-  const groups = document.querySelectorAll(
-    '.section-header, .card, .step-card, .feature-box, .pricing-card, .pathway-container, .faq-item, .form-card'
-  );
-
-  groups.forEach((item, index) => {
-    item.classList.add('reveal-ready');
-    item.style.setProperty('--reveal-delay', `${Math.min((index % 5) * 55, 220)}ms`);
-  });
-
-  const observer = new IntersectionObserver((entries, revealObserver) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
-      revealObserver.unobserve(entry.target);
-    });
-  }, {
-    rootMargin: '0px 0px -8% 0px',
-    threshold: 0.08
-  });
-
-  groups.forEach(item => observer.observe(item));
-}
-
-/**
- * Runs one gentle ring animation and then leaves the control completely still.
- */
-function initWhatsAppAttention() {
-  const button = document.getElementById('whatsapp-float');
-  if (!button || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  window.setTimeout(() => {
-    button.classList.add('is-ready');
-    window.setTimeout(() => button.classList.remove('is-ready'), 1400);
-  }, 1100);
-}
-
-/**
- * Ensures the circular floating WhatsApp button exists on all pages
- */
-function initFloatingWhatsAppButton() {
-  if (document.getElementById('whatsapp-float')) return;
-
-  const floatBtn = document.createElement('a');
-  floatBtn.id = 'whatsapp-float';
-  floatBtn.className = 'whatsapp-float js-whatsapp-btn';
-  floatBtn.href = '#';
-  floatBtn.setAttribute('data-whatsapp-msg', "Assalamu Alaikum! I would like to inquire about Quran classes for my family.");
-  floatBtn.setAttribute('aria-label', "Chat with us on WhatsApp");
-  
-  floatBtn.innerHTML = `
-    <svg class="whatsapp-float-icon" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12.031 2c-5.517 0-9.993 4.476-9.993 9.993 0 1.763.459 3.483 1.332 5.006l-1.417 5.178 5.299-1.39c1.472.803 3.136 1.226 4.779 1.226 5.517 0 9.993-4.476 9.993-9.993 0-5.517-4.476-9.993-9.993-9.993zm5.834 14.175c-.244.688-1.226 1.282-1.996 1.442-.533.111-1.227.2-3.571-.77-2.997-1.24-4.93-4.29-5.08-4.489-.15-.198-1.222-1.626-1.222-3.1 0-1.474.773-2.2 1.047-2.5.274-.3.598-.375.798-.375.2 0 .399.002.573.01.187.008.437-.071.685.525.25.599.848 2.072.923 2.222.075.15.125.324.025.524-.099.2-.149.324-.299.499-.15.175-.315.391-.45.525-.15.15-.306.315-.132.614.175.299.778 1.285 1.671 2.081 1.147 1.022 2.115 1.339 2.414 1.489.299.15.474.125.649-.075.175-.2.749-.873.948-1.172.2-.299.399-.25.673-.15s1.746.823 2.045.973c.299.15.499.225.574.35.074.125.074.723-.17 1.411z"/>
-    </svg>
-  `;
-  
-  document.body.appendChild(floatBtn);
-}
-
-/**
- * Helper to build WhatsApp wa.me URL
- */
-function buildWhatsAppUrl(customMessage) {
-  const config = window.QURANCREST_CONFIG || {};
-  let num = config.whatsappNumber || '';
-  // Clean phone number
-  num = num.replace(/[^0-9]/g, '');
-  
-  const msg = customMessage || config.whatsappDefaultMessage || "Assalamu Alaikum! I'm interested in QuranCrest Academy classes.";
-  
-  if (!num || num === 'REPLACE_WITH_WHATSAPP_NUMBER') {
-    // Graceful fallback for preview mode
-    return '#';
-  }
-  return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
-}
-
-/**
- * Attaches WhatsApp wa.me link handlers to all WhatsApp buttons
- */
-function initWhatsAppLinks(config) {
-  const waButtons = document.querySelectorAll('.js-whatsapp-btn, [href*="wa.me"], [data-whatsapp]');
-  
-  waButtons.forEach(btn => {
-    const customMsg = btn.getAttribute('data-whatsapp-msg');
-    const url = buildWhatsAppUrl(customMsg);
-    
-    btn.setAttribute('href', url);
-    if (url.startsWith('https://')) {
-      btn.setAttribute('target', '_blank');
-      btn.setAttribute('rel', 'noopener noreferrer');
-    } else {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        alert('WhatsApp Number Placeholder:\nIn production, this button connects directly to WhatsApp using the number configured in assets/js/config.js (whatsappNumber).');
-      });
-    }
-  });
-}
-
-/**
- * Mobile Navigation Drawer & Hamburger Menu
- */
-function initNavigation() {
-  const toggleBtn = document.getElementById('menu-toggle');
-  const navDrawer = document.getElementById('primary-nav');
-  const backdrop = document.getElementById('nav-backdrop');
-
-  if (!toggleBtn || !navDrawer) return;
-
-  function openMenu() {
-    toggleBtn.setAttribute('aria-expanded', 'true');
-    toggleBtn.classList.add('is-active');
-    navDrawer.classList.add('is-open');
-    if (backdrop) backdrop.classList.add('is-visible');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeMenu() {
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    toggleBtn.classList.remove('is-active');
-    navDrawer.classList.remove('is-open');
-    if (backdrop) backdrop.classList.remove('is-visible');
-    document.body.style.overflow = '';
-  }
-
-  toggleBtn.addEventListener('click', () => {
-    const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-    if (isExpanded) {
-      closeMenu();
-    } else {
-      openMenu();
-    }
-  });
-
-  if (backdrop) {
-    backdrop.addEventListener('click', closeMenu);
-  }
-
-  // Close when clicking any nav link
-  const navLinks = navDrawer.querySelectorAll('a');
-  navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      closeMenu();
-    });
-  });
-
-  // Close on Escape key press
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
-      closeMenu();
-      toggleBtn.focus();
-    }
-  });
-}
-
-/**
- * Accessible FAQ Accordions
- */
-function initAccordions() {
-  const accordionButtons = document.querySelectorAll('.faq-accordion-trigger');
-
-  accordionButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      const isExpanded = button.getAttribute('aria-expanded') === 'true';
-      const panelId = button.getAttribute('aria-controls');
-      const panel = document.getElementById(panelId);
-
-      // Close other accordions in the same group if needed, or allow multi-expand
-      button.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-      
-      if (panel) {
-        if (!isExpanded) {
-          panel.removeAttribute('hidden');
-          panel.style.maxHeight = panel.scrollHeight + 'px';
-        } else {
-          panel.style.maxHeight = '0px';
-          setTimeout(() => {
-            if (button.getAttribute('aria-expanded') === 'false') {
-              panel.setAttribute('hidden', '');
-            }
-          }, 250);
-        }
-      }
-    });
-  });
-}
-
-/**
- * Highlight active link in header nav based on path
- */
-function highlightActiveLink() {
-  const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
-  const navLinks = document.querySelectorAll('.nav-link');
-
-  navLinks.forEach(link => {
-    const linkPath = link.getAttribute('href')?.replace(/\/$/, '') || '/';
-    if (linkPath === currentPath || (linkPath !== '/' && currentPath.startsWith(linkPath))) {
-      link.classList.add('active');
-      link.setAttribute('aria-current', 'page');
-    } else {
-      link.classList.remove('active');
-      link.removeAttribute('aria-current');
-    }
-  });
-}
-
-/**
- * Update copyright year in footer
- */
-function updateCopyrightYear() {
-  const yearSpan = document.getElementById('copyright-year');
-  if (yearSpan) {
-    yearSpan.textContent = new Date().getFullYear();
-  }
-}
+const sInput=document.querySelector('[data-search-input]');
+if(sInput){const list=document.querySelector('[data-search-list]');const q=new URLSearchParams(location.search).get('q')||'';sInput.value=q;
+ function render(){const needle=sInput.value.trim().toLowerCase();const hits=window.SEARCH_INDEX.filter(i=>!needle||(i.t+' '+i.d).toLowerCase().includes(needle));
+  list.innerHTML=hits.length?hits.map(i=>`<div class="card"><span class="tag">${i.c}</span><h3><a href="../${i.u}">${i.t}</a></h3><p>${i.d}</p></div>`).join(''):'<p>'+(document.documentElement.lang==='es'?'Sin resultados. Prueba con otra palabra.':'No results. Try another word.')+'</p>'}
+ sInput.addEventListener('input',render);render();}
