@@ -1,4 +1,34 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://eduscholarix.com/sitemap.xml
+# Legacy non-QuranCrest sections left in this repository (old scholarship/crypto sites).
+# They are not part of QuranCrest and must not be crawled or indexed under this domain.
+Disallow: /countries/
+Disallow: /scholarships/
+Disallow: /guides/
+Disallow: /tools/
+Disallow: /opportunities/
+Disallow: /fellowships/
+Disallow: /internships/
+Disallow: /exchange-programs/
+Disallow: /graduate-programs/
+Disallow: /matcher/
+Disallow: /deadline-calendar/
+Disallow: /downloads/
+Disallow: /es/
+Disallow: /learn/
+Disallow: /practice/
+Disallow: /legal/
+Disallow: /privacy/
+Disallow: /disclaimer/
+Disallow: /risk-disclosure/
+Disallow: /editorial-policy/
+Disallow: /corrections-updates/
+Disallow: /data-sources/
+Disallow: /authors/
+Disallow: /team/
+Disallow: /content/
+Disallow: /scripts/
+Disallow: /*.rsc$
+
+Sitemap: https://qurancrest.com/sitemap.xml
